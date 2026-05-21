@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Test JS</title>
+</head>
+<body>
+  <script>
+
+function CheckDOM(strParam) {
+  const varOcg = ['div', 'b', 'i', 'em', 'p'];
+  const tableauBalise = [];
+  let balise = "";
+  let i = 0;
+  let capture = false;
+
+  // Diviser la chaîne en balises et texte
+  while (i < strParam.length) {
+    if (strParam[i] === '<') {
+      capture = true;
+      balise = "<";
+    } else if (capture) {
+      balise += strParam[i];
+      if (strParam[i] === '>') {
+        tableauBalise.push(balise);
+        capture = false;
+        balise = "";
+      }
+    }
+    i++;
+  }
+
+  // Extraire le nom de la balise
+  const varFiltersCg = tableauBalise.map(tag => tag.replace(/<\/?([^>]+)>/, '$1'));
+
+  console.log(varFiltersCg);
+
+  const stack = [];
+  let modifiableBalise = "";
+
+  // Vérification des balises
+  for (let k = 0; k < tableauBalise.length; k++) {
+    const tagName = varFiltersCg[k];
+    const isClosing = tableauBalise[k][1] === '/';
+    console.log(tableauBalise[k][1])
+    console.log(tableauBalise[k]);
+
+    // Vérifier si la balise est autorisée
+    if (!varOcg.includes(tagName)) continue;
+
+    if (isClosing) {
+      if (stack.pop() !== tagName) {
+        if (!modifiableBalise) modifiableBalise = tagName;
+      }
+    } else {
+      stack.push(tagName);
+    }
+  }
+
+  // Retour du résultat
+  return stack.length === 0 && !modifiableBalise ? true :
+    modifiableBalise || false;
+}
+
+console.log(CheckDOM("<div><b><p>Bonjour tout le monde</p></b></div>")); // true
+console.log(CheckDOM("<div><i>hello</i>world</b>")); // div
+console.log(CheckDOM("</div><p></p><div>")); // false
+
+  </script>
+</body>
+</html>
