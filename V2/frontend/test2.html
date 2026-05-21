@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Test JS</title>
+</head>
+<body>
+  <script>
+
+function checkDOMRecursive(str) {
+    const allowedTags = ['div', 'b', 'i', 'em', 'p'];
+    let i = 0;
+  
+    function parseTag() {
+      if (str[i] !== '<') return null;
+      i++;
+      let closing = false;
+      if (str[i] === '/') {
+        closing = true;
+        i++;
+      }
+      let tagName = "";
+      while (str[i] !== '>' && i < str.length) {
+        tagName += str[i];
+        i++;
+      }
+      i++; // skip '>'
+      return { tagName, closing };
+    }
+  
+    function parseContent(expectedClosingTag = null) {
+      while (i < str.length) {
+        if (str[i] === '<') {
+          let tag = parseTag();
+          if (!tag) return false;
+          const { tagName, closing } = tag;
+  
+          if (!allowedTags.includes(tagName)) continue;
+  
+          if (closing) {
+            if (tagName !== expectedClosingTag) {
+              return tagName; // mauvais ordre de fermeture
+            }
+            return true; // fermeture correcte
+          } else {
+            let result = parseContent(tagName);
+            if (result !== true) return result;
+          }
+        } else {
+          i++; // ignorer le texte
+        }
+      }
+      return expectedClosingTag ? false : true;
+    }
+  
+    let result = parseContent();
+    return result;
+  }
+  
+  // ✅ Tests
+  console.log(checkDOMRecursive("<div><b><p>Hello</p></b></div>")); // true
+  console.log(checkDOMRecursive("<div><i>hello</i>world</b>"));     // div
+  console.log(checkDOMRecursive("</div><p></p><div>"));             // false
+  
+  </script>
+</body>
+</html>

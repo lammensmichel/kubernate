@@ -1,0 +1,45 @@
+apiVersion: apps/v1  # Version de l'API Kubernetes pour les Deployments
+kind: Deployment     # Type de ressource Kubernetes : Deployment
+metadata:
+  name: nginx-deployment  # Nom du Deployment
+  labels:
+    app: nginx        # Label appliqué au Deployment
+spec:
+  replicas: 3         # Nombre de répliques (pods) à maintenir
+  selector:           # Définit comment le Deployment sélectionne les pods à gérer
+    matchLabels:
+      app: nginx      # Sélectionne les pods avec le label "app: nginx"
+  strategy:
+    type: RollingUpdate  # Stratégie de mise à jour : RollingUpdate (remplacement progressif)
+    rollingUpdate:       # Configuration du RollingUpdate
+      maxSurge: 1       # Nombre maximum de pods supplémentaires pendant la mise à jour (1 = 100% de pods supplémentaires)
+      maxUnavailable: 0 # Nombre maximum de pods indisponibles pendant la mise à jour (0 = assure qu'il y a toujours au moins N-1 pods disponibles)
+  template:           # Modèle de pod que le Deployment va créer
+    metadata:
+      labels:
+        app: nginx    # Label appliqué aux pods
+    spec:
+      containers:
+      - name: nginx     # Nom du conteneur
+        image: nginx:latest  # Image du conteneur à utiliser (Nginx, dernière version)
+        ports:
+        - containerPort: 80  # Port sur lequel Nginx écoute (port interne du conteneur)
+        livenessProbe:       # Probe de liveness : vérifie si le conteneur est en vie
+          httpGet:
+            path: /        # Effectue une requête HTTP GET sur la racine "/"
+            port: 80      # Sur le port 80
+          initialDelaySeconds: 3 # Délai avant la première vérification (en secondes)
+          periodSeconds: 10      # Fréquence des vérifications (en secondes)
+        readinessProbe:      # Probe de readiness : vérifie si le conteneur est prêt à recevoir du trafic
+          httpGet:
+            path: /        # Effectue une requête HTTP GET sur la racine "/"
+            port: 80      # Sur le port 80
+          initialDelaySeconds: 5 # Délai avant la première vérification (en secondes)
+          periodSeconds: 10      # Fréquence des vérifications (en secondes)
+        resources:            # Définition des ressources (CPU et mémoire)
+          requests:           # Ressources minimales requises
+            cpu: 100m         # 100 millicores de CPU (0.1 CPU)
+            memory: 128Mi     # 128 Mebibytes de mémoire
+          limits:             # Ressources maximales autorisées
+            cpu: 250m         # 250 millicores de CPU (0.25 CPU)
+            memory: 256Mi     # 256 Mebibytes de mémoire
